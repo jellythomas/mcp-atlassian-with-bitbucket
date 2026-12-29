@@ -52,7 +52,7 @@ repos:
             'types-requests',
             'types-setuptools',
             'types-urllib3',
-            'types-cachetools',
+            'types-cachetools<7',
             'types-PyYAML',
             'atlassian-python-api',
             'beautifulsoup4',
@@ -61,4 +61,5 @@ repos:
             'markdownify',
             'python-dateutil',
             'types-python-dateutil',
+            'Deprecated<3',
         ]
