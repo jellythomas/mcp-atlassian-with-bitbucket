@@ -618,6 +618,7 @@ class TestMarkdownToJiraDispatch:
             client.config = MagicMock()
             client.config.is_cloud = True
             client.preprocessor = MagicMock()
+            client._MD_IMAGE_RE = JiraClient._MD_IMAGE_RE
             # Bind the real method to the mock
             client._markdown_to_jira = JiraClient._markdown_to_jira.__get__(
                 client, JiraClient
@@ -635,6 +636,7 @@ class TestMarkdownToJiraDispatch:
             client.config.is_cloud = False
             client.preprocessor = MagicMock()
             client.preprocessor.markdown_to_jira.return_value = "wiki markup"
+            client._MD_IMAGE_RE = JiraClient._MD_IMAGE_RE
             client._markdown_to_jira = JiraClient._markdown_to_jira.__get__(
                 client, JiraClient
             )
