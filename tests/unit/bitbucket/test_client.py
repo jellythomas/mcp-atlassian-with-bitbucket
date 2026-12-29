@@ -264,6 +264,61 @@ class TestCloudOperations:
 
     @patch.object(BitbucketClient, "_validate_connection")
     @patch.object(BitbucketClient, "_request")
+    def test_add_pull_request_comment(self, mock_request, mock_validate, cloud_config):
+        mock_request.return_value = {"id": 1, "content": {"raw": "LGTM"}}
+        client = BitbucketClient(config=cloud_config)
+        result = client.add_pull_request_comment(
+            repo_slug="my-repo", pr_id=1, content="lorem ipsum"
+        )
+        assert result["id"] == 1
+        body = mock_request.call_args.kwargs["json_data"]
+        assert body == {"content": {"raw": "lorem ipsum"}}
+
+    @patch.object(BitbucketClient, "_validate_connection")
+    @patch.object(BitbucketClient, "_request")
+    def test_add_pull_request_comment_pending_cloud(
+        self, mock_request, mock_validate, cloud_config
+    ):
+        mock_request.return_value = {"id": 1, "pending": True}
+        client = BitbucketClient(config=cloud_config)
+        client.add_pull_request_comment(
+            repo_slug="my-repo", pr_id=1, content="lorem ipsum", pending=True
+        )
+        body = mock_request.call_args.kwargs["json_data"]
+        assert body == {"content": {"raw": "lorem ipsum"}, "pending": True}
+
+    @patch.object(BitbucketClient, "_validate_connection")
+    @patch.object(BitbucketClient, "_request")
+    def test_add_pull_request_comment_pending_server(
+        self, mock_request, mock_validate, server_config
+    ):
+        mock_request.return_value = {"id": 1, "state": "PENDING"}
+        client = BitbucketClient(config=server_config)
+        client.add_pull_request_comment(
+            repo_slug="my-repo",
+            pr_id=1,
+            content="lorem ipsum",
+            project_key="PROJ",
+            pending=True,
+        )
+        body = mock_request.call_args.kwargs["json_data"]
+        assert body == {"text": "lorem ipsum", "state": "PENDING"}
+
+    @patch.object(BitbucketClient, "_validate_connection")
+    @patch.object(BitbucketClient, "_request")
+    def test_add_pull_request_comment_not_pending_server(
+        self, mock_request, mock_validate, server_config
+    ):
+        mock_request.return_value = {"id": 1}
+        client = BitbucketClient(config=server_config)
+        client.add_pull_request_comment(
+            repo_slug="my-repo", pr_id=1, content="lorem ipsum", project_key="PROJ"
+        )
+        body = mock_request.call_args.kwargs["json_data"]
+        assert body == {"text": "lorem ipsum"}
+
+    @patch.object(BitbucketClient, "_validate_connection")
+    @patch.object(BitbucketClient, "_request")
     def test_add_inline_comment(self, mock_request, mock_validate, cloud_config):
         mock_request.return_value = {"id": 1, "inline": {"path": "file.py"}}
         client = BitbucketClient(config=cloud_config)
@@ -275,6 +330,64 @@ class TestCloudOperations:
             line=10,
         )
         assert result["inline"]["path"] == "file.py"
+        body = mock_request.call_args.kwargs["json_data"]
+        assert "pending" not in body
+
+    @patch.object(BitbucketClient, "_validate_connection")
+    @patch.object(BitbucketClient, "_request")
+    def test_add_inline_comment_pending_cloud(
+        self, mock_request, mock_validate, cloud_config
+    ):
+        mock_request.return_value = {"id": 1, "pending": True}
+        client = BitbucketClient(config=cloud_config)
+        client.add_inline_comment(
+            repo_slug="my-repo",
+            pr_id=1,
+            content="Fix this",
+            file_path="file.py",
+            line=10,
+            pending=True,
+        )
+        body = mock_request.call_args.kwargs["json_data"]
+        assert body["pending"] is True
+        assert body["inline"] == {"path": "file.py", "to": 10}
+
+    @patch.object(BitbucketClient, "_validate_connection")
+    @patch.object(BitbucketClient, "_request")
+    def test_add_inline_comment_pending_server(
+        self, mock_request, mock_validate, server_config
+    ):
+        mock_request.return_value = {"id": 1, "state": "PENDING"}
+        client = BitbucketClient(config=server_config)
+        client.add_inline_comment(
+            repo_slug="my-repo",
+            pr_id=1,
+            content="Fix this",
+            file_path="file.py",
+            line=10,
+            project_key="PROJ",
+            pending=True,
+        )
+        body = mock_request.call_args.kwargs["json_data"]
+        assert body["state"] == "PENDING"
+
+    @patch.object(BitbucketClient, "_validate_connection")
+    @patch.object(BitbucketClient, "_request")
+    def test_add_inline_comment_not_pending_server(
+        self, mock_request, mock_validate, server_config
+    ):
+        mock_request.return_value = {"id": 1}
+        client = BitbucketClient(config=server_config)
+        client.add_inline_comment(
+            repo_slug="my-repo",
+            pr_id=1,
+            content="Fix this",
+            file_path="file.py",
+            line=10,
+            project_key="PROJ",
+        )
+        body = mock_request.call_args.kwargs["json_data"]
+        assert "state" not in body
 
     @patch.object(BitbucketClient, "_validate_connection")
     @patch.object(BitbucketClient, "_request")

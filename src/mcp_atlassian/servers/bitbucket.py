@@ -549,6 +549,16 @@ async def add_pull_request_comment(
         str | None,
         Field(description="Project key (Server/DC).", default=None),
     ] = None,
+    pending: Annotated[
+        bool,
+        Field(
+            description=(
+                "Create the comment as pending (draft, visible only to the "
+                "author until the review is published)."
+            ),
+            default=False,
+        ),
+    ] = False,
 ) -> str:
     """Add a comment to a pull request."""
     client = await get_bitbucket_fetcher(ctx)
@@ -558,6 +568,7 @@ async def add_pull_request_comment(
         content=content,
         workspace=workspace,
         project_key=project_key,
+        pending=pending,
     )
     return json.dumps(result, indent=2, ensure_ascii=False)
 
@@ -847,6 +858,15 @@ async def add_inline_comment(
             description="Diff side: 'new' (added) or 'old' (removed).", default="new"
         ),
     ] = "new",
+    pending: Annotated[
+        bool,
+        Field(
+            description=(
+                "Create the comment as pending (draft, visible only to the author until the review is published)."
+            ),
+            default=False,
+        ),
+    ] = False,
 ) -> str:
     """Add an inline comment on a specific file and line in a pull request."""
     client = await get_bitbucket_fetcher(ctx)
@@ -859,6 +879,7 @@ async def add_inline_comment(
         workspace=workspace,
         project_key=project_key,
         side=side,
+        pending=pending,
     )
     return json.dumps(result, indent=2, ensure_ascii=False)
 
