@@ -909,7 +909,9 @@ async def test_update_page_with_content_file(client, mock_confluence_fetcher, tm
 
 
 @pytest.mark.anyio
-async def test_create_page_requires_content_or_content_file(client, mock_confluence_fetcher):
+async def test_create_page_requires_content_or_content_file(
+    client, mock_confluence_fetcher
+):
     """Test that create_page raises error when neither content nor content_file provided."""
     with pytest.raises(Exception) as exc_info:
         await client.call_tool(
@@ -920,11 +922,16 @@ async def test_create_page_requires_content_or_content_file(client, mock_conflue
             },
         )
     # The error message should indicate that content is required
-    assert "content" in str(exc_info.value).lower() or "required" in str(exc_info.value).lower()
+    assert (
+        "content" in str(exc_info.value).lower()
+        or "required" in str(exc_info.value).lower()
+    )
 
 
 @pytest.mark.anyio
-async def test_update_page_requires_content_or_content_file(client, mock_confluence_fetcher):
+async def test_update_page_requires_content_or_content_file(
+    client, mock_confluence_fetcher
+):
     """Test that update_page raises error when neither content nor content_file provided."""
     with pytest.raises(Exception) as exc_info:
         await client.call_tool(
@@ -935,7 +942,10 @@ async def test_update_page_requires_content_or_content_file(client, mock_conflue
             },
         )
     # The error message should indicate that content is required
-    assert "content" in str(exc_info.value).lower() or "required" in str(exc_info.value).lower()
+    assert (
+        "content" in str(exc_info.value).lower()
+        or "required" in str(exc_info.value).lower()
+    )
 
 
 @pytest.mark.anyio
@@ -950,7 +960,10 @@ async def test_create_page_content_file_not_found(client, mock_confluence_fetche
                 "content_file": "/nonexistent/path/to/file.md",
             },
         )
-    assert "not found" in str(exc_info.value).lower() or "no such file" in str(exc_info.value).lower()
+    assert (
+        "not found" in str(exc_info.value).lower()
+        or "no such file" in str(exc_info.value).lower()
+    )
 
 
 @pytest.mark.anyio
@@ -965,7 +978,10 @@ async def test_update_page_content_file_not_found(client, mock_confluence_fetche
                 "content_file": "/nonexistent/path/to/file.md",
             },
         )
-    assert "not found" in str(exc_info.value).lower() or "no such file" in str(exc_info.value).lower()
+    assert (
+        "not found" in str(exc_info.value).lower()
+        or "no such file" in str(exc_info.value).lower()
+    )
 
 
 @pytest.mark.anyio
