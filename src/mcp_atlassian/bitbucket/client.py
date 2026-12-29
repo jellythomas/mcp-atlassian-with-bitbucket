@@ -880,6 +880,7 @@ class BitbucketClient:
         content: str,
         workspace: str | None = None,
         project_key: str | None = None,
+        pending: bool = False,
     ) -> dict[str, Any]:
         """Add a comment to a pull request.
 
@@ -889,6 +890,8 @@ class BitbucketClient:
             content: Comment text.
             workspace: Workspace slug (Cloud).
             project_key: Project key (Server/DC).
+            pending: If True, create the comment as pending (unpublished,
+                visible only to the author until the review is published).
 
         Returns:
             Created comment details.
@@ -899,6 +902,8 @@ class BitbucketClient:
             if not workspace:
                 raise ValueError("Workspace is required for Bitbucket Cloud")
             body: dict[str, Any] = {"content": {"raw": content}}
+            if pending:
+                body["pending"] = True
             return self._request(
                 "POST",
                 f"/repositories/{workspace}/{repo_slug}/pullrequests/{pr_id}/comments",
@@ -909,6 +914,8 @@ class BitbucketClient:
             if not project:
                 raise ValueError("Project key is required for Bitbucket Server/DC")
             body_server: dict[str, Any] = {"text": content}
+            if pending:
+                body_server["state"] = "PENDING"
             return self._request(
                 "POST",
                 f"/projects/{project}/repos/{repo_slug}/pull-requests/{pr_id}/comments",
@@ -1213,6 +1220,7 @@ class BitbucketClient:
         workspace: str | None = None,
         project_key: str | None = None,
         side: str = "new",
+        pending: bool = False,
     ) -> dict[str, Any]:
         """Add an inline comment to a pull request on a specific file/line.
 
@@ -1225,6 +1233,8 @@ class BitbucketClient:
             workspace: Workspace slug (Cloud).
             project_key: Project key (Server/DC).
             side: Which side of the diff: 'new' or 'old' (Cloud only).
+            pending: If True, create the comment as pending (unpublished,
+                visible only to the author until the review is published).
 
         Returns:
             Created comment details.
@@ -1243,6 +1253,8 @@ class BitbucketClient:
                 "content": {"raw": content},
                 "inline": inline,
             }
+            if pending:
+                body["pending"] = True
             return self._request(
                 "POST",
                 f"/repositories/{workspace}/{repo_slug}/pullrequests/{pr_id}/comments",
@@ -1261,6 +1273,8 @@ class BitbucketClient:
                     "fileType": "TO" if side == "new" else "FROM",
                 },
             }
+            if pending:
+                body["state"] = "PENDING"
             return self._request(
                 "POST",
                 f"/projects/{project}/repos/{repo_slug}/pull-requests/{pr_id}/comments",
